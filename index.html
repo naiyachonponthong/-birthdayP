@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#160d25">
+  <meta name="description" content="Anime Yuri Birthday Visual Novel — a special birthday story for Birthday P">
+  <meta name="robots" content="noindex,nofollow">
+
+  <!-- ========================================================================
+       ก่อน deploy: แก้ URL 3 บรรทัดล่างนี้ให้เป็น URL จริงของ GitHub Pages
+       เช่น https://naiyachon.github.io/yuri-birthday/
+       LINE / Facebook อ่าน og:image เป็น path สัมพัทธ์ไม่ได้ ต้องเป็น URL เต็ม
+       ======================================================================== -->
+  <meta property="og:url" content="https://USERNAME.github.io/REPO/">
+  <meta property="og:image" content="https://USERNAME.github.io/REPO/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:title" content="Happy Birthday — Yuri Visual Novel">
+  <meta property="og:description" content="A special anime birthday story with routes, achievements and a secret ending.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Happy Birthday — Yuri Visual Novel">
+  <meta name="twitter:description" content="A special anime birthday story with routes, achievements and a secret ending.">
+  <meta name="twitter:image" content="https://USERNAME.github.io/REPO/assets/og-cover.jpg">
+  <title>Happy Birthday — Yuri Visual Novel V3.2</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading" class="loading-screen" aria-live="polite">
+    <div class="loading-mark">🌸</div>
+    <div class="loading-title">YURI BIRTHDAY STORY</div>
+    <div class="loading-bar"><i id="loadingFill"></i></div>
+    <div class="loading-copy" id="loadingCopy">กำลังเตรียมฉากวันเกิด...</div>
+  </div>
+
+  <div class="petal-field" id="petalField" aria-hidden="true"></div>
+  <div class="tap-fx" id="tapFx" aria-hidden="true"></div>
+
+  <audio id="bgm" src="assets/bgm.mp3" preload="auto" loop></audio>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button class="brand" id="homeBtn" type="button" aria-label="กลับหน้าแรก">
+        <span>🌸</span><b>YURI BIRTHDAY</b><small>V3.2</small>
+      </button>
+
+      <div class="bond" aria-label="Relationship meter">
+        <div class="bond-head"><span>💗 BOND</span><b id="bondValue">2/10</b></div>
+        <div class="bond-track"><i id="bondFill"></i></div>
+      </div>
+
+      <nav class="toolbar" aria-label="เครื่องมือ">
+        <button class="icon-btn" id="musicBtn" type="button" title="เพลง (M)">♫</button>
+        <button class="icon-btn" id="galleryBtn" type="button" title="CG Gallery (G)">▦</button>
+        <button class="icon-btn" id="achievementBtn" type="button" title="Achievements (A)">🏆</button>
+        <button class="icon-btn" id="menuBtn" type="button" title="Menu (Esc)">☰</button>
+        <button class="icon-btn desktop-only" id="fullscreenBtn" type="button" title="Fullscreen (F)">⛶</button>
+      </nav>
+    </header>
+
+    <main class="game-shell" id="gameShell">
+      <div class="stage" id="stage">
+        <div class="stage-bg" id="stageBg"></div>
+        <div class="stage-overlay"></div>
+        <div class="stage-glow"></div>
+
+        <div class="chapter-pill" id="chapterPill">PROLOGUE</div>
+        <div class="route-pill" id="routePill" hidden></div>
+
+        <figure class="portrait portrait-left" id="portraitLeft" hidden>
+          <img src="assets/portrait-yuna.webp" alt="ยูนะ">
+          <figcaption>ยูนะ <span id="yunaMood">♡</span></figcaption>
+        </figure>
+        <figure class="portrait portrait-right" id="portraitRight" hidden>
+          <img src="assets/portrait-aki.webp" alt="อากิ">
+          <figcaption>อากิ <span id="akiMood">♡</span></figcaption>
+        </figure>
+
+        <section class="title-screen" id="titleScreen" hidden>
+          <div class="title-kicker">SPECIAL DELIVERY · FOR BIRTHDAY P</div>
+          <h1>ของขวัญวันเกิด<br><span>ฉบับ Anime Visual Novel</span></h1>
+          <p>มี Route ให้เลือก, Bond ให้สะสม, Achievement ให้ปลดล็อก และ Ending ที่ไม่ได้มีแค่แบบเดียว 🌸</p>
+          <div class="title-actions">
+            <button class="primary-btn" id="newGameBtn" type="button">🎁 เริ่มเรื่องใหม่</button>
+            <button class="ghost-btn" id="continueBtn" type="button" hidden>▶ เล่นต่อจากที่บันทึก</button>
+          </div>
+          <div class="key-hint">คอม: Enter/Space = ต่อ · ← = ย้อน · M = เพลง · G = Gallery · A = Achievement · F = เต็มจอ</div>
+        </section>
+
+        <section class="dialogue-box" id="dialogueBox" role="button" tabindex="0" aria-live="polite" hidden>
+          <div class="speaker-row">
+            <span class="speaker" id="speaker">ยูนะ</span>
+            <span class="emotion" id="emotion">smile</span>
+          </div>
+          <p class="dialogue-text" id="dialogueText"></p>
+          <span class="tap-hint" id="tapHint">แตะตรงไหนก็ได้เพื่อไปต่อ</span>
+          <div class="dialogue-footer">
+            <span id="dialogueProgress">01 / 01</span>
+            <button class="next-btn" id="nextBtn" type="button">ต่อ ▶</button>
+          </div>
+        </section>
+
+        <section class="choice-panel" id="choicePanel" hidden>
+          <div class="choice-head">
+            <span id="choiceKicker">ROUTE SELECT</span>
+            <h2 id="choiceTitle">เลือกเส้นทาง</h2>
+            <p id="choiceDescription"></p>
+          </div>
+          <div class="choice-list" id="choiceList"></div>
+        </section>
+
+        <section class="event-card" id="eventCard" hidden>
+          <div class="event-badge" id="eventBadge">SPECIAL EVENT</div>
+          <h2 id="eventTitle"></h2>
+          <p id="eventText"></p>
+          <div id="eventContent"></div>
+          <div class="event-actions" id="eventActions"></div>
+        </section>
+
+        <button id="secretHeart" class="secret-heart" type="button" hidden aria-label="หัวใจลับ">♡</button>
+      </div>
+
+      <div class="bottom-progress">
+        <div class="story-progress"><i id="storyFill"></i></div>
+        <div class="status-line"><span id="statusText">READY</span><span id="saveText">AUTO SAVE · ON</span></div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="galleryModal">
+    <div class="modal-card wide">
+      <div class="modal-head"><div><small>COLLECTION</small><h2>CG Gallery</h2></div><button class="close-btn" data-close="galleryModal" type="button">×</button></div>
+      <p class="modal-copy">CG จะค่อย ๆ ปลดล็อกตามฉากที่เล่น ผ่านแต่ละ Route เพื่อเก็บให้ครบ</p>
+      <div class="cg-grid" id="cgGrid"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="achievementModal">
+    <div class="modal-card">
+      <div class="modal-head"><div><small>COLLECTION</small><h2>Achievements</h2></div><button class="close-btn" data-close="achievementModal" type="button">×</button></div>
+      <div class="achievement-summary" id="achievementSummary"></div>
+      <div class="achievement-list" id="achievementList"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="menuModal">
+    <div class="modal-card">
+      <div class="modal-head"><div><small>SYSTEM</small><h2>Game Menu</h2></div><button class="close-btn" data-close="menuModal" type="button">×</button></div>
+      <div class="menu-grid">
+        <button class="menu-action" id="resumeBtn" type="button">▶ เล่นต่อ</button>
+        <button class="menu-action" id="sceneSelectBtn" type="button">⌘ Scene Select</button>
+        <button class="menu-action" id="shareBtn" type="button">↗ Share Ending Card</button>
+        <button class="menu-action" id="autoBtn" type="button">⏯ Auto Play · OFF</button>
+        <button class="menu-action" id="speedBtn" type="button">⚡ ความเร็วข้อความ · ปกติ</button>
+        <button class="menu-action" id="logBtn" type="button">📜 Backlog บทสนทนา</button>
+        <button class="menu-action" id="installBtn" type="button" hidden>＋ Add to Home Screen</button>
+        <button class="menu-action danger" id="resetBtn" type="button">↻ Reset Save</button>
+      </div>
+      <div class="volume-box">
+        <b>เสียง BGM</b>
+        <input type="range" id="volumeRange" min="0" max="100" value="60" aria-label="ระดับเสียงเพลง">
+      </div>
+      <div class="personalize-box">
+        <b>Personalize Link</b>
+        <p>ส่งชื่อผ่าน URL ได้ เช่น <code>?name=ชื่อเพื่อน&amp;from=ชื่อคุณ</code></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="sceneModal">
+    <div class="modal-card">
+      <div class="modal-head"><div><small>CHAPTER JUMP</small><h2>Scene Select</h2></div><button class="close-btn" data-close="sceneModal" type="button">×</button></div>
+      <div class="scene-grid" id="sceneGrid"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="logModal">
+    <div class="modal-card">
+      <div class="modal-head"><div><small>HISTORY</small><h2>Backlog</h2></div><button class="close-btn" data-close="logModal" type="button">×</button></div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </dialog>
+
+  <div class="achievement-pop" id="achievementPop" aria-live="polite">
+    <div class="achievement-icon" id="achievementPopIcon">🏆</div>
+    <div><small>ACHIEVEMENT UNLOCKED</small><b id="achievementPopTitle">First Step</b></div>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
