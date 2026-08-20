@@ -1,4 +1,4 @@
-# Yuri Birthday Visual Novel — V3.7
+# Yuri Birthday Visual Novel — V3.9
 
 เว็บวันเกิดแบบ Anime Visual Novel สำหรับ P ที่ชอบแนว Yuri ออกแบบให้ใช้กับ GitHub Pages และรองรับมือถือ/คอม
 
@@ -7,7 +7,14 @@
 เปิด `index.html` แล้วแทนที่ `https://USERNAME.github.io/REPO/` ทั้ง 3 จุด (`og:url`, `og:image`, `twitter:image`) ด้วย URL จริงของคุณ
 ถ้าไม่แก้ ตอนส่งลิงก์ทาง LINE / Facebook จะไม่ขึ้นรูป preview เพราะ crawler อ่าน path สัมพัทธ์ไม่ได้
 
-## เปลี่ยนจาก V3.7
+## เปลี่ยนจาก V3.9
+
+**V3.9 — รูปของขวัญเต็มภาพ**
+- ย่อรูปคำสั่งซื้อให้เห็นครบทั้งภาพในหน้า Gift Reveal โดยไม่ครอป
+- จำกัดความสูงตามหน้าจออัตโนมัติทั้งคอมและมือถือ
+- แตะรูปเพื่อเปิด Viewer เต็มจอแบบ contain เห็นครบทั้งภาพ
+- แตะพื้นหลังของ Viewer เพื่อปิดได้
+
 
 
 
@@ -111,3 +118,10 @@ Bond ≥ 8 + เจอหัวใจลับ (โผล่สุ่มใน 7
 - Save จากเวอร์ชันก่อนจะถูก re-lock ของขวัญหนึ่งครั้ง เพื่อป้องกันเปิดได้ทันที
 - ต้องผ่าน Secret Letter → Ending ตามลำดับในรอบจริง จึงปลดล็อก Real Gift
 - Scene Select และการกดแถบหน้าแรกไม่สามารถข้ามล็อกได้
+
+## V3.9 — Order Image Visibility Fix
+- หลังเปิดกล่อง รูปคำสั่งซื้อจะโผล่ทันทีเหนือ Final Message ไม่ต้องเลื่อนหา
+- Auto-scroll ไปยังรูปของขวัญหลังเปิดกล่อง
+- แตะรูปเพื่อเปิดดูเต็มจอ
+- เพิ่ม image retry กรณี iPhone โหลดรูปพลาดครั้งแรก
+- precache `assets/real-gift-order.png` และเปลี่ยน CSS/JS เป็น network-first เพื่อไม่ติดไฟล์เก่าบน GitHub Pages

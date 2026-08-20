@@ -1,9 +1,9 @@
-const VERSION='v3.7.0';
+const VERSION='v3.9.0';
 const SHELL='yuri-shell-'+VERSION;
 const MEDIA='yuri-media-'+VERSION;
 
 // เบา ๆ: precache แค่ shell (ไม่กี่ KB) — ภาพ/เสียงค่อย cache ตอนใช้จริง
-const SHELL_ASSETS=['./','./index.html','./style.css','./script.js','./manifest.webmanifest','./assets/icon-192.png'];
+const SHELL_ASSETS=['./','./index.html','./style.css','./script.js','./manifest.webmanifest','./assets/icon-192.png','./assets/real-gift-order.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_ASSETS)).then(()=>self.skipWaiting()));
@@ -32,12 +32,10 @@ self.addEventListener('fetch',e=>{
     return;
   }
 
-  // CSS / JS = stale-while-revalidate
+  // CSS / JS = network-first เพื่อให้ deploy เวอร์ชันใหม่เห็นทันทีบน iPhone/GitHub Pages
   if(req.destination==='style'||req.destination==='script'){
-    e.respondWith(caches.match(req).then(cached=>{
-      const net=fetch(req).then(res=>{const copy=res.clone();caches.open(SHELL).then(c=>c.put(req,copy));return res}).catch(()=>cached);
-      return cached||net;
-    }));
+    e.respondWith(fetch(req).then(res=>{const copy=res.clone();caches.open(SHELL).then(c=>c.put(req,copy));return res})
+      .catch(()=>caches.match(req)));
     return;
   }
 
