@@ -1,13 +1,29 @@
-# Yuri Birthday Visual Novel — V3.2
+# Yuri Birthday Visual Novel — V3.7
 
-เว็บวันเกิดแบบ Anime Visual Novel สำหรับ Birthday P ที่ชอบแนว Yuri ออกแบบให้ใช้กับ GitHub Pages และรองรับมือถือ/คอม
+เว็บวันเกิดแบบ Anime Visual Novel สำหรับ P ที่ชอบแนว Yuri ออกแบบให้ใช้กับ GitHub Pages และรองรับมือถือ/คอม
 
 ## ⚠️ ต้องทำก่อน Deploy (1 นาที)
 
 เปิด `index.html` แล้วแทนที่ `https://USERNAME.github.io/REPO/` ทั้ง 3 จุด (`og:url`, `og:image`, `twitter:image`) ด้วย URL จริงของคุณ
 ถ้าไม่แก้ ตอนส่งลิงก์ทาง LINE / Facebook จะไม่ขึ้นรูป preview เพราะ crawler อ่าน path สัมพัทธ์ไม่ได้
 
-## เปลี่ยนจาก V3 Ultimate
+## เปลี่ยนจาก V3.7
+
+
+
+**เพิ่มใน V3.7 — Final Episode**
+- Gift Reveal เต็มฉาก: แตะกล่อง 2 ครั้งเพื่อแกะริบบิ้นและเปิดฝา พร้อมแสง/หัวใจ/เอฟเฟกต์
+- Final Message จากคนให้ แสดงหลังเปิดกล่อง และแก้ข้อความได้ผ่าน `?message=`
+- Ending Theme พิเศษแบบ Web Audio: BGM เดิม fade out แล้วเปลี่ยนเป็นเมโลดี้ตอน Ending / Gift / Credits
+- Anime End Credits แบบเลื่อนจริง: P, Yuna, Aki, Route และชื่อคนให้
+- หน้าแรกแถบของขวัญเปลี่ยนสถานะ `LOCKED → OPEN → OPENED`
+- แก้ HTML ปิดแท็กของปุ่ม Gift teaser / key hint ให้ถูกต้อง
+
+**เพิ่มใน V3.5**
+- แถบ “มีของขวัญจริงรอ P อยู่ด้วย” กดได้แล้ว
+- ถ้ายังไม่จบเรื่อง จะขึ้นข้อความ: “ยังเปิดไม่ได้นะ รอถึงตอนจบก่อน 💗”
+- ถ้าจบแล้ว กดจากหน้าแรกเพื่อเปิดฉากของขวัญจริงได้ทันที
+- ปรับแถบของขวัญให้มีสถานะปุ่มและโฟกัสคีย์บอร์ดชัดขึ้น
 
 **บั๊กที่แก้**
 - กด Space / ปัดจอที่หน้าแรก ไม่รีเซ็ตเซฟรอบเดิมอีกแล้ว (เดิม `advance()` เรียก New Game ทันที)
@@ -43,11 +59,21 @@
 - After Story บอกว่าเหลืออีกกี่ Route และเปลี่ยนบทพูดตามเส้นที่เพิ่งจบ
 - แก้ข้อความทั้งหมดได้ที่ `ROUTE_FLAVOR` ด้านบนของ `script.js` (letter / ending / after / endTitle)
 
+
+## 🎁 ของขวัญจริง — เพิ่มใน V3.4
+
+- หน้าแรกมีแถบแจ้งชัดเจนว่า **มีของขวัญจริง 1 ชิ้นรอ P อยู่**
+- หลังเปิด Mystery Gift จะมีการ์ด `REAL GIFT · LOCKED` เพื่อบอกว่ายังมีเซอร์ไพรส์ต่อ
+- หลัง Ending ปุ่มหลักจะเปลี่ยนเป็น **เปิดของขวัญจริง 🎁**
+- มีฉาก `REAL GIFT UNLOCKED` พร้อมกล่องของขวัญแบบ animation และข้อความให้ P มองหาของขวัญจริง
+- เพิ่ม Scene Select: `🎁 Real Gift` และ Achievement: `Real Gift`
+
 ## Personalize โดยไม่แก้โค้ด
 
 ```text
 https://USERNAME.github.io/REPO/?name=ชื่อเพื่อน&from=ชื่อคุณ
 https://USERNAME.github.io/REPO/?name=ชื่อเพื่อน&from=ชื่อคุณ&date=2026-08-25
+https://USERNAME.github.io/REPO/?name=P&from=ชื่อคุณ&message=ข้อความพิเศษถึง P
 ```
 
 ## GitHub Pages
@@ -77,3 +103,11 @@ Bond ≥ 8 + เจอหัวใจลับ (โผล่สุ่มใน 7
 ├── sw.js
 └── assets/  (webp CG ×8, final.webp, portrait ×2, og-cover.jpg, bgm.mp3, icons ×4)
 ```
+
+
+## V3.7 — Real Gift Lock + Order Image
+- เพิ่มภาพคำสั่งซื้อจริง `assets/real-gift-order.png` ในฉากหลังเปิดกล่อง
+- ของขวัญถูกล็อกด้วย `realGiftUnlocked` แยกจาก Save/Ending เก่า
+- Save จากเวอร์ชันก่อนจะถูก re-lock ของขวัญหนึ่งครั้ง เพื่อป้องกันเปิดได้ทันที
+- ต้องผ่าน Secret Letter → Ending ตามลำดับในรอบจริง จึงปลดล็อก Real Gift
+- Scene Select และการกดแถบหน้าแรกไม่สามารถข้ามล็อกได้

@@ -2,6 +2,8 @@
 'use strict';
 
 const STORAGE_KEY='yuriBirthdayV3Save';
+const APP_VERSION='V3.7';
+const REAL_GIFT_REVISION='v37';
 const PREF_KEY='yuriBirthdayPrefs';
 const SPEEDS=[{label:'ช้า',ms:34},{label:'ปกติ',ms:19},{label:'เร็ว',ms:8},{label:'ทันที',ms:0}];
 const PREFS=Object.assign({speed:1,auto:false,volume:.6},(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY))||{}}catch{return{}}})());
@@ -9,14 +11,15 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}ca
 const LOG=[];
 const params=new URLSearchParams(location.search);
 const CONFIG={
-  birthdayName:(params.get('name')||'Birthday P').slice(0,40),
+  birthdayName:(params.get('name')||'P').slice(0,40),
   senderName:(params.get('from')||'เพื่อนที่ตั้งใจทำเว็บนี้ให้').slice(0,50),
   birthdayDate:params.get('date')||'',
+  giftMessage:(params.get('message')||'เว็บนี้ตั้งใจทำให้เป็นของขวัญอีกชิ้นหนึ่งนะ หวังว่าตอนที่เล่นมาถึงตรงนี้จะได้ยิ้มบ้าง ขอให้ปีนี้มีเรื่องดี ๆ เข้ามาเยอะ ๆ ได้ทำสิ่งที่ชอบ ได้พักตอนเหนื่อย และขอให้ของขวัญที่เตรียมไว้ถูกใจนะ').slice(0,600),
 };
 
 const ASSETS={
   opening:'assets/cg-opening.webp', sakura:'assets/cg-sakura.webp', moon:'assets/cg-moon.webp', heart:'assets/cg-heart.webp',
-  gift:'assets/cg-gift.webp', cake:'assets/cg-cake.webp', letter:'assets/cg-letter.webp', ending:'assets/cg-ending.webp'
+  gift:'assets/cg-gift.webp', cake:'assets/cg-cake.webp', letter:'assets/cg-letter.webp', ending:'assets/cg-ending.webp', realOrder:'assets/real-gift-order.png'
 };
 const CGS=[
   {id:'opening',title:'01 · Special Delivery',src:ASSETS.opening},
@@ -32,24 +35,24 @@ const CGS=[
 const ROUTE_FLAVOR={
   sakura:{
     tag:'Sakura 🌸',
-    endTitle:'SAKURA ENDING · วันธรรมดาที่ดี',
-    letter:'นายเลือก Sakura Route ตั้งแต่ต้นเรื่อง — เส้นทางของคนที่ไม่ได้อยากได้อะไรหวือหวา แค่อยากให้วันธรรมดามันดีพอที่จะอยู่กับมันได้ทุกวัน ขอให้ปีนี้มีเช้าที่ตื่นมาแล้วไม่รีบ มีบ่ายที่นั่งเฉย ๆ ได้โดยไม่รู้สึกผิด และมีเย็นที่กลับบ้านแล้วรู้สึกว่าวันนี้ก็พอแล้วจริง ๆ',
-    ending:'“ปีที่ดีไม่จำเป็นต้องเป็นปีที่มีอะไรใหญ่ ๆ เกิดขึ้นหรอกนะ — บางทีมันคือปีที่นายไม่ต้องฝืนยิ้มบ่อยเท่าเดิมก็พอแล้ว”',
-    after:'ยูนะ: Sakura Route จบแบบเงียบ ๆ แต่เป็นเส้นที่คนเล่นมักกลับมาเล่นซ้ำมากที่สุดนะ รู้ไหม'
+    endTitle:'SAKURA ENDING · วันธรรมดาที่อ่อนโยน',
+    letter:'นายเลือก Sakura Route ตั้งแต่ต้นเรื่อง — เส้นนี้เหมือนอนิเมะสโลว์ไลฟ์ที่ไม่มีฉากหวือหวา แต่ดูจบแล้วใจเบา ขอให้ปีนี้มีเช้าที่แสงแดดนุ่มพอดี มีบ่ายที่ได้พักแบบไม่รู้สึกผิด และมีเย็นที่นายยิ้มกับตัวเองได้เพราะเรื่องเล็ก ๆ ธรรมดา',
+    ending:'“ปีที่ดีอาจไม่ใช่ปีที่มีพลุเต็มฟ้า... แต่อาจเป็นปีที่นายได้ใช้ชีวิตในจังหวะที่อ่อนโยนกับหัวใจตัวเองมากขึ้นก็ได้”',
+    after:'ยูนะ: Sakura Route เหมือนตอนพิเศษฤดูใบไม้ผลิเลยใช่ไหมล่ะ ดูจบแล้วเหมือนมีลมอุ่น ๆ พัดอยู่ในใจ'
   },
   moon:{
     tag:'Moonlight 🌙',
-    endTitle:'MOONLIGHT ENDING · คนที่ยังอยู่ตรงนั้น',
-    letter:'นายเลือก Moonlight Route — เส้นของคนที่ไม่ค่อยเล่าอะไรให้ใครฟัง แต่ก็ยังอยากมีใครสักคนนั่งอยู่ข้าง ๆ ตอนดึก ๆ ขอให้ปีนี้นายมีคนแบบนั้นจริง ๆ คนที่ไม่ถามซ้ำเวลานายยังไม่พร้อมตอบ และไม่หายไปตอนที่นายเงียบนานกว่าปกติ',
-    ending:'“ไม่ต้องเก่งตลอดเวลาก็ได้นะ คืนไหนที่ไม่ไหวก็พักได้ พระจันทร์ยังมีคืนที่มันไม่เต็มดวงเลย”',
-    after:'อากิ: Moonlight Route เป็นเส้นที่พูดน้อยที่สุด... แต่บรรทัดที่เหลือมักอยู่นานที่สุดเหมือนกัน'
+    endTitle:'MOONLIGHT ENDING · ใต้แสงจันทร์เดิม',
+    letter:'นายเลือก Moonlight Route — เส้นของคนที่เหมาะกับฉากเงียบใต้แสงจันทร์ และเข้าใจความรู้สึกที่ไม่ต้องพูดออกมาทั้งหมด ขอให้ปีนี้นายมีใครสักคนที่นั่งอยู่ข้าง ๆ ได้แม้ในคืนที่คำพูดหายไป และยังมองเห็นใจนายเหมือนเดิม',
+    ending:'“ไม่ต้องสว่างไสวตลอดเวลาก็ได้... พระจันทร์เองยังมีคืนที่พร่องแสง แต่ก็ยังสวยในแบบของมันเสมอ”',
+    after:'อากิ: Moonlight Route เป็นเส้นที่เงียบที่สุด... แต่บางทีฉากที่พูดน้อยที่สุดก็มักติดอยู่ในใจนานที่สุด'
   },
   heart:{
     tag:'Heartbeat 💗',
-    endTitle:'HEARTBEAT ENDING · ยอมรับความรู้สึกดี ๆ',
-    letter:'นายเลือก Heartbeat Route — เส้นที่กล้าที่สุดในสามเส้น เพราะการยอมรับว่าอยากได้ความสัมพันธ์ดี ๆ มันต้องใช้ความกล้ากว่าที่คิด ขอให้ปีนี้นายไม่ต้องเป็นฝ่ายวิ่งเข้าหาอยู่คนเดียว และเจอคนที่เลือกนายกลับด้วยความเต็มใจ ไม่ใช่เพราะความเคยชิน',
-    ending:'“ความรู้สึกดี ๆ ที่เข้ามา ไม่ต้องรีบหาเหตุผลมาปฏิเสธมันทุกครั้งก็ได้นะ บางทีนายก็แค่สมควรได้รับมันจริง ๆ”',
-    after:'ยูนะ: Heartbeat Route จบร้อนแรงที่สุด แต่เชื่อเถอะว่าคนเขียนตั้งใจให้บรรทัดสุดท้ายจริงจังที่สุดในสามเส้น'
+    endTitle:'HEARTBEAT ENDING · เสียงหัวใจที่ชัดขึ้น',
+    letter:'นายเลือก Heartbeat Route — เส้นของคนที่ยอมรับเสียงหัวใจตัวเองได้เก่งขึ้นอีกนิด ขอให้ปีนี้มีใครสักคนที่ทำให้หัวใจเต้นแรงแบบในฉากสารภาพรัก แต่ในขณะเดียวกันก็ทำให้นายสบายใจพอจะเป็นตัวเองได้เต็มที่',
+    ending:'“ถ้ามีความรู้สึกดี ๆ เดินเข้ามาหา ก็ไม่ต้องรีบหันหน้าหนีทุกครั้งก็ได้นะ... บางทีครั้งนี้มันอาจเป็นเรื่องดีที่ตั้งใจมาหานายจริง ๆ”',
+    after:'ยูนะ: Heartbeat Route นี่แหละฟีลตอนจบที่เพลง ending ดังขึ้นพร้อมหัวใจเต้นแรงแบบสุด ๆ'
   }
 };
 const ACHIEVEMENTS={
@@ -62,12 +65,13 @@ const ACHIEVEMENTS={
   secret_heart:{icon:'♡',title:'Easter Egg Hunter',desc:'เจอหัวใจลับที่ซ่อนอยู่'},
   ending:{icon:'🎬',title:'True Ending',desc:'ดู Ending จนจบหนึ่ง Route'},
   all_routes:{icon:'👑',title:'Route Collector',desc:'จบครบ Sakura, Moonlight และ Heartbeat'},
-  secret_end:{icon:'🔐',title:'Secret Ending',desc:'ปลดล็อกฉากจบลับ'}
+  secret_end:{icon:'🔐',title:'Secret Ending',desc:'ปลดล็อกฉากจบลับ'},
+  real_gift:{icon:'🎁',title:'Real Gift',desc:'เปิดฉากของขวัญจริงสำหรับ P'}
 };
 
 const els={
   loading:$('#loading'),loadingFill:$('#loadingFill'),loadingCopy:$('#loadingCopy'),app:$('#app'),stage:$('#stage'),stageBg:$('#stageBg'),
-  titleScreen:$('#titleScreen'),dialogueBox:$('#dialogueBox'),choicePanel:$('#choicePanel'),eventCard:$('#eventCard'),
+  titleScreen:$('#titleScreen'),realGiftTeaser:$('#realGiftTeaser'),dialogueBox:$('#dialogueBox'),choicePanel:$('#choicePanel'),eventCard:$('#eventCard'),
   portraitLeft:$('#portraitLeft'),portraitRight:$('#portraitRight'),yunaMood:$('#yunaMood'),akiMood:$('#akiMood'),
   chapterPill:$('#chapterPill'),routePill:$('#routePill'),speaker:$('#speaker'),emotion:$('#emotion'),dialogueText:$('#dialogueText'),
   dialogueProgress:$('#dialogueProgress'),nextBtn:$('#nextBtn'),choiceKicker:$('#choiceKicker'),choiceTitle:$('#choiceTitle'),choiceDescription:$('#choiceDescription'),choiceList:$('#choiceList'),
@@ -79,37 +83,39 @@ const els={
 
 function $(q,root=document){return root.querySelector(q)}
 function $$(q,root=document){return [...root.querySelectorAll(q)]}
-function freshState(meta){return {version:3,current:'title',history:[],bond:2,route:null,gift:null,wish:null,secretHeartFound:false,flags:{},visited:['title'],meta:meta||{achievements:[],unlockedCG:['opening'],clearedRoutes:[],endingSeen:false}}}
-function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(s&&s.version===3){s.meta ||= {achievements:[],unlockedCG:['opening'],clearedRoutes:[],endingSeen:false};s.flags ||= {};s.visited ||= ['title'];return s}}catch{}return freshState()}
+function freshState(meta){return {version:3,current:'title',history:[],bond:2,route:null,gift:null,wish:null,secretHeartFound:false,flags:{realGiftRevision:REAL_GIFT_REVISION,realGiftUnlocked:false,realGiftOpened:false,realGiftGate:false},visited:['title'],meta:meta||{achievements:[],unlockedCG:['opening'],clearedRoutes:[],endingSeen:false}}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(s&&s.version===3){s.meta ||= {achievements:[],unlockedCG:['opening'],clearedRoutes:[],endingSeen:false};s.flags ||= {};s.visited ||= ['title'];if(s.flags.realGiftRevision!==REAL_GIFT_REVISION){s.flags.realGiftRevision=REAL_GIFT_REVISION;s.flags.realGiftUnlocked=false;s.flags.realGiftOpened=false;s.flags.realGiftGate=false;if(s.current==='realGift'||s.current==='credits')s.current='title'}return s}}catch{}return freshState()}
 let state=loadState();
 let typeTimer=null,autoTimer=null,fullText='',typing=false,currentNode=null,micSession=null,deferredInstall=null;
 let audioCtx=null;
+let musicMuted=false;
+let endingTheme={active:false,timer:null,nodes:[],master:null};
 
 const STORY={
-  pro1:{type:'dialogue',chapter:'PROLOGUE · 01',bg:'opening',speaker:'ยูนะ',mood:'tease',text:()=>`มาถึงพอดีเลยนะ ${CONFIG.birthdayName}... ฉากนี้เราเก็บไว้ให้นายคนเดียวเลยนะ`,next:'pro2',progress:8},
-  pro2:{type:'dialogue',chapter:'PROLOGUE · 02',bg:'opening',speaker:'อากิ',mood:'soft',text:'สุขสันต์วันเกิดนะ 🌸 วันนี้ไม่ต้องรีบ ไม่ต้องเก่งทุกอย่างก็ได้ แค่สนุกกับเรื่องนี้ไปทีละฉากก็พอ',next:'pro3',progress:12},
-  pro3:{type:'dialogue',chapter:'PROLOGUE · 03',bg:'opening',speaker:'ยูนะ',mood:'smile',text:()=>`กติกาง่ายมาก—เลือก Route ที่ชอบ เก็บความทรงจำระหว่างทาง แล้วก่อนเทียนดวงสุดท้ายดับ... ขอให้เราได้เห็น ${CONFIG.birthdayName} ยิ้มสักครั้ง`,next:'pro4',progress:16},
-  pro4:{type:'dialogue',chapter:'PROLOGUE · 04',bg:'opening',speaker:'อากิ',mood:'shy',text:'แล้วไม่ต้องกลัวว่าจะเลือกผิดนะ แต่ละเส้นทางมีคำอวยพรคนละแบบ แต่ปลายทางเดียวกันคือ—ขอให้ปีนี้ใจดีกับนายมากขึ้น',next:'routeSelect',progress:20},
-  routeSelect:{type:'choice',chapter:'CHAPTER 01',kicker:'ROUTE SELECT',bg:'opening',title:'คืนนี้อยากเดิน Route แบบไหน?',description:'แต่ละ Route มีบทสนทนา CG และ Ending Tone ต่างกัน เลือกจากความรู้สึกได้เลย',progress:24,choices:[
+  pro1:{type:'dialogue',chapter:'PROLOGUE · 01',bg:'opening',speaker:'ยูนะ',mood:'tease',text:()=>`ฟุฟุ... มาทันฉากเปิดพอดีเลยนะ ${CONFIG.birthdayName} วันนี้เราแอบเตรียมตอนพิเศษไว้ให้นายคนเดียวเลย`,next:'pro2',progress:8},
+  pro2:{type:'dialogue',chapter:'PROLOGUE · 02',bg:'opening',speaker:'อากิ',mood:'soft',text:'สุขสันต์วันเกิดนะ 🌸 วันนี้ไม่ต้องรับบทคนเก่งก็ได้ แค่ปล่อยใจให้เรื่องนี้พาไป เหมือนกำลังเปิดอนิเมะตอนพิเศษของตัวเองก็พอ',next:'pro3',progress:12},
+  pro3:{type:'dialogue',chapter:'PROLOGUE · 03',bg:'opening',speaker:'ยูนะ',mood:'smile',text:()=>`กติกาง่ายมาก—เลือก Route ที่หัวใจเต้นแรงที่สุด เก็บโมเมนต์ระหว่างทาง แล้วก่อนฉากสุดท้ายจะปิดม่าน... ขอให้เราได้เห็นรอยยิ้มของ ${CONFIG.birthdayName} แบบพระเอกตอนเครดิตขึ้น`,next:'pro4',progress:16},
+  pro4:{type:'dialogue',chapter:'PROLOGUE · 04',bg:'opening',speaker:'อากิ',mood:'shy',text:'ไม่ต้องกลัวว่าจะเลือกผิดนะ แต่ละเส้นก็เหมือนคนละตอน OVA—โทนต่างกันนิดหน่อย แต่ทุกตอนตั้งใจส่งคำอวยพรไปถึงนายเหมือนกัน',next:'routeSelect',progress:20},
+  routeSelect:{type:'choice',chapter:'CHAPTER 01',kicker:'ROUTE SELECT',bg:'opening',title:'คืนนี้อยากเดิน Route แบบไหน?',description:'แต่ละ Route มีโทนเหมือนคนละตอนพิเศษ ทั้งบทสนทนา CG และ Ending จะต่างกัน เลือกตามฟีลหัวใจได้เลย',progress:24,choices:[
     {label:'🌸 Sakura Route',desc:'อ่อนโยน สบายใจ และทำให้วันธรรมดาน่ารักขึ้น',delta:1,route:'sakura',next:'sakura1'},
     {label:'🌙 Moonlight Route',desc:'เงียบ ๆ แต่พิเศษ เหมือนคนที่เข้าใจโดยไม่ต้องพูดเยอะ',delta:1,route:'moon',next:'moon1'},
     {label:'💗 Heartbeat Route',desc:'หวานตรงไปตรงมา และยอมรับความรู้สึกดี ๆ แบบเต็มที่',delta:1,route:'heart',next:'heart1'}
   ]},
-  sakura1:{type:'dialogue',chapter:'SAKURA ROUTE · 01',bg:'sakura',speaker:'อากิ',mood:'soft',text:'ซากุระสวยเพราะมันไม่ได้อยู่ตลอด... งั้น Route นี้ขอพานายไปช้าลงหน่อยนะ',next:'sakura1b',progress:29},
-  sakura1b:{type:'dialogue',chapter:'SAKURA ROUTE · 02',bg:'sakura',speaker:'ยูนะ',mood:'smile',text:'ไม่ต้องมีวันที่พิเศษทุกวันก็ได้ แค่มีวันธรรมดาที่ได้กินของอร่อย ฟังเพลงที่ชอบ แล้วคิดว่า “วันนี้โอเคจัง”... แค่นั้นก็ดีพอแล้ว',next:'sakura2',progress:32},
-  sakura2:{type:'choice',chapter:'SAKURA ROUTE · 03',kicker:'BOND CHOICE',bg:'sakura',title:'ถ้าพรุ่งนี้ว่างทั้งวัน นายจะเลือกแบบไหน?',description:'เลือกแบบที่เป็นตัวนายที่สุดได้เลย',progress:35,choices:[
+  sakura1:{type:'dialogue',chapter:'SAKURA ROUTE · 01',bg:'sakura',speaker:'อากิ',mood:'soft',text:'ดูสิ... กลีบซากุระปลิวเหมือนฉากเปิดเรื่องเลยนะ Route นี้จะพานายไปเจอความอบอุ่นแบบอนิเมะสโลว์ไลฟ์',next:'sakura1b',progress:29},
+  sakura1b:{type:'dialogue',chapter:'SAKURA ROUTE · 02',bg:'sakura',speaker:'ยูนะ',mood:'smile',text:'บางทีความสุขก็ไม่ต้องยิ่งใหญ่เหมือนฉากไคลแมกซ์หรอก แค่ได้เดินช้า ๆ กินของอร่อย ฟังเพลงโปรด แล้วเผลอยิ้มกับเรื่องเล็ก ๆ ก็เหมือนมีเพลง ending อุ่น ๆ ดังอยู่ในใจแล้ว',next:'sakura2',progress:32},
+  sakura2:{type:'choice',chapter:'SAKURA ROUTE · 03',kicker:'BOND CHOICE',bg:'sakura',title:'ถ้าพรุ่งนี้เป็นตอนพักใจของเรื่องนี้ นายอยากให้ฉากไหนเกิดขึ้น?',description:'เลือกฉากสบาย ๆ ที่อยากอยู่ในนั้นนานที่สุด',progress:35,choices:[
     {label:'☕ อยู่ร้านเงียบ ๆ ฟังเพลงยาว ๆ',desc:'ไม่ต้องทำอะไรให้คุ้ม แค่ได้พักจริง ๆ ก็พอ',delta:2,next:'gift'},
     {label:'🌸 ออกไปเดินเล่นแล้วถ่ายรูปเรื่อย ๆ',desc:'ปล่อยให้วันธรรมดากลายเป็นความทรงจำดี ๆ',delta:1,next:'gift'}
   ]},
-  moon1:{type:'dialogue',chapter:'MOONLIGHT ROUTE · 01',bg:'moon',speaker:'ยูนะ',mood:'soft',text:'Moonlight Route... เหมาะกับนายกว่าที่คิดนะ คืนเงียบ ๆ ไม่ได้แปลว่าเหงาเสมอไป ถ้ามีใครสักคนอยู่ข้างกันแบบไม่ต้องฝืนคุย',next:'moon1b',progress:29},
-  moon1b:{type:'dialogue',chapter:'MOONLIGHT ROUTE · 02',bg:'moon',speaker:'อากิ',mood:'soft',text:'ขอให้ปีนี้นายมีพื้นที่ที่เงียบได้เต็มที่ และมีคนที่เข้าใจว่า “ยังไม่พร้อมเล่า” ก็เป็นคำตอบเหมือนกัน',next:'moon2',progress:32},
-  moon2:{type:'choice',chapter:'MOONLIGHT ROUTE · 03',kicker:'BOND CHOICE',bg:'moon',title:'ในคืนที่เหนื่อย นายอยากได้อะไรที่สุด?',description:'ไม่มีคำตอบถูกผิด เลือกสิ่งที่ทำให้ใจเบาลงที่สุด',progress:35,choices:[
+  moon1:{type:'dialogue',chapter:'MOONLIGHT ROUTE · 01',bg:'moon',speaker:'ยูนะ',mood:'soft',text:'คืนนี้เหมือนฉากดาดฟ้าหลังเลิกเรียนเลยนะ เงียบหน่อย เย็นหน่อย... แต่ถ้ามีใครสักคนอยู่ข้างกัน ความเงียบนั้นก็พิเศษขึ้นทันที',next:'moon1b',progress:29},
+  moon1b:{type:'dialogue',chapter:'MOONLIGHT ROUTE · 02',bg:'moon',speaker:'อากิ',mood:'soft',text:'ถ้าวันไหนนายเหนื่อยจนไม่อยากพูดอะไร ก็ขอให้มีใครสักคนที่ยังนั่งอยู่ข้าง ๆ เหมือนตัวละครที่เข้าใจทุกอย่าง แม้ไม่มีบทพูดสักคำ',next:'moon2',progress:32},
+  moon2:{type:'choice',chapter:'MOONLIGHT ROUTE · 03',kicker:'BOND CHOICE',bg:'moon',title:'ในคืนที่หัวใจล้าเหมือนฉากก่อนขึ้น ending นายอยากได้อะไรที่สุด?',description:'เลือกสิ่งที่อยากให้โผล่มาในฉากนี้มากที่สุด',progress:35,choices:[
     {label:'🌙 คนที่อยู่ข้าง ๆ โดยไม่บังคับให้เล่า',desc:'ความเงียบที่ไม่ทำให้อึดอัด',delta:2,next:'gift'},
     {label:'🎧 เพลงดี ๆ กับเวลาที่เป็นของตัวเอง',desc:'พักใจให้เต็มก่อนค่อยกลับไปสู้ต่อ',delta:1,next:'gift'}
   ]},
-  heart1:{type:'dialogue',chapter:'HEARTBEAT ROUTE · 01',bg:'heart',speaker:'อากิ',mood:'shy',text:'เลือก Heartbeat จริงด้วย... งั้น Route นี้คงต้องพูดตรงหน่อยนะ',next:'heart1b',progress:29},
-  heart1b:{type:'dialogue',chapter:'HEARTBEAT ROUTE · 02',bg:'heart',speaker:'ยูนะ',mood:'tease',text:'ขอให้ปีนี้มีความรู้สึกดี ๆ วิ่งเข้าหานายบ้าง ไม่ใช่ให้นายเป็นฝ่ายพยายามอยู่คนเดียว และถ้ามีใครเลือกนาย... ก็ลองเชื่อเขาดูสักครั้ง',next:'heart2',progress:32},
-  heart2:{type:'choice',chapter:'HEARTBEAT ROUTE · 03',kicker:'BOND CHOICE',bg:'heart',title:'ถ้ามีใครสักคนทำให้นายยิ้มได้ทุกวัน...',description:'เลือกคำตอบแรกที่ผุดขึ้นมาในใจก็พอ',progress:35,choices:[
+  heart1:{type:'dialogue',chapter:'HEARTBEAT ROUTE · 01',bg:'heart',speaker:'อากิ',mood:'shy',text:'เอ๊ะ—เลือก Heartbeat จริงด้วย... แบบนี้ Route นี้คงมีฉากใจเต้นแรงกว่าปกตินะ',next:'heart1b',progress:29},
+  heart1b:{type:'dialogue',chapter:'HEARTBEAT ROUTE · 02',bg:'heart',speaker:'ยูนะ',mood:'tease',text:'งั้นเราจะพูดตรง ๆ เลยนะ ขอให้ปีนี้มีคนที่มองเห็นนายแล้วตาเป็นประกาย เหมือนเจอคนสำคัญตั้งแต่ตอนแรก และทำให้นายรู้ว่าไม่ต้องพยายามอยู่ฝ่ายเดียวตลอดไป',next:'heart2',progress:32},
+  heart2:{type:'choice',chapter:'HEARTBEAT ROUTE · 03',kicker:'BOND CHOICE',bg:'heart',title:'ถ้ามีใครบางคนทำให้เพลงเปิดในใจดังขึ้นทุกวัน...',description:'เลือกคำตอบแรกที่ทำให้หัวใจเต้นแรงขึ้นนิดหนึ่ง',progress:35,choices:[
     {label:'💗 ก็รักษาคนนั้นไว้ดี ๆ',desc:'สิ่งดี ๆ ไม่จำเป็นต้องซับซ้อน',delta:2,next:'gift'},
     {label:'😳 ขอทำเป็นไม่รู้ก่อน เดี๋ยวเขิน',desc:'อย่างน้อยก็ยังยิ้มอยู่ใช่ไหมล่ะ',delta:1,next:'gift'}
   ]},
@@ -123,7 +129,9 @@ const STORY={
   wishResult:{type:'event',event:'wishResult',chapter:'WISH RECEIVED',bg:'sakura',progress:62},
   cake:{type:'event',event:'cake',chapter:'FINAL MISSION',bg:'cake',progress:72},
   letter:{type:'event',event:'letter',chapter:'SECRET LETTER',bg:'letter',progress:84},
-  ending:{type:'event',event:'ending',chapter:'TRUE ENDING',bg:'ending',progress:96},
+  ending:{type:'event',event:'ending',chapter:'TRUE ENDING',bg:'ending',progress:94},
+  realGift:{type:'event',event:'realGift',chapter:'REAL GIFT',bg:'gift',progress:98},
+  credits:{type:'event',event:'credits',chapter:'END CREDITS',bg:'ending',progress:100},
   after:{type:'event',event:'after',chapter:'AFTER STORY',bg:'opening',progress:100}
 };
 
@@ -145,6 +153,10 @@ function hardReset(){localStorage.removeItem(STORAGE_KEY);state=freshState();sav
 
 function go(id,pushHistory=true){
   stopMic();clearTimeout(typeTimer);clearTimeout(autoTimer);
+  if(id==='realGift'&&!state.flags.realGiftUnlocked){toast('ของขวัญยังล็อกอยู่ ต้องเล่นถึง Ending ก่อนนะ 💗');return}
+  if(id==='credits'&&!state.flags.realGiftOpened){toast('เปิดของขวัญก่อน แล้ว Credits จะปลดล็อก ✨');return}
+  const endingScenes=['ending','realGift','credits'];
+  if(!endingScenes.includes(id)&&endingTheme.active)stopEndingTheme(!musicMuted);
   if(pushHistory&&state.current&&state.current!==id)state.history.push(state.current);
   state.current=id; if(!state.visited.includes(id))state.visited.push(id); save(); renderCurrent();
 }
@@ -160,8 +172,10 @@ function renderCurrent(){
   maybeShowSecretHeart(id);
   updateSceneSelect();
 }
-function renderTitle(){hidePanels();setBg('opening');setChapter('SPECIAL DELIVERY');els.routePill.hidden=true;els.titleScreen.hidden=false;updateProgress(0);updateBondUI();
+function renderTitle(){if(endingTheme.active)stopEndingTheme(!musicMuted);hidePanels();setBg('opening');setChapter('SPECIAL DELIVERY');els.routePill.hidden=true;els.titleScreen.hidden=false;updateProgress(0);updateBondUI();
   const title=els.titleScreen.querySelector('h1');title.innerHTML=`ของขวัญวันเกิด<br><span>สำหรับ ${escapeHTML(CONFIG.birthdayName)}</span>`;
+  const kicker=els.titleScreen.querySelector('.title-kicker');if(kicker)kicker.textContent=`SPECIAL DELIVERY · FOR ${CONFIG.birthdayName}`;
+  if(els.realGiftTeaser){const b=$('b',els.realGiftTeaser),s=$('small',els.realGiftTeaser),e=$('em',els.realGiftTeaser);b.textContent=`มีของขวัญจริงรอ ${CONFIG.birthdayName} อยู่ด้วย`;if(state.flags.realGiftOpened){s.textContent='เปิดแล้ว ✨ แตะเพื่อดูฉากของขวัญอีกครั้ง';e.textContent='OPENED';els.realGiftTeaser.classList.add('unlocked')}else if(state.flags.realGiftUnlocked){s.textContent='ปลดล็อกแล้ว — แตะเพื่อเปิดของขวัญ 🎁';e.textContent='OPEN';els.realGiftTeaser.classList.add('unlocked')}else{s.textContent='ยังเปิดไม่ได้ — เล่นเนื้อเรื่องให้ถึง Ending ก่อนนะ ✨';e.textContent='LOCKED';els.realGiftTeaser.classList.remove('unlocked')}}
   const c=$('#continueBtn');c.hidden=!(state.current&&state.current!=='title');
   const countdown=makeCountdown();if(countdown)els.titleScreen.querySelector('p').textContent=countdown+' · มี Route, Bond, Achievement และ Secret Ending รออยู่ 🌸';
   updateSceneSelect();
@@ -174,7 +188,7 @@ function maybeShowSecretHeart(id){
   els.secretHeart.style.bottom=(16+Math.random()*26).toFixed(1)+'%';
   if(!state.flags.heartHint){state.flags.heartHint=true;setTimeout(()=>toast('บางฉากมีหัวใจสีชมพูแอบซ่อนอยู่นะ 👀'),1400)}
 }
-function hidePanels(){els.titleScreen.hidden=true;els.dialogueBox.hidden=true;els.choicePanel.hidden=true;els.eventCard.hidden=true;els.portraitLeft.hidden=true;els.portraitRight.hidden=true;els.secretHeart.hidden=true;els.stage.classList.remove('event-focus')}
+function hidePanels(){els.titleScreen.hidden=true;els.dialogueBox.hidden=true;els.choicePanel.hidden=true;els.eventCard.hidden=true;els.portraitLeft.hidden=true;els.portraitRight.hidden=true;els.secretHeart.hidden=true;els.stage.classList.remove('event-focus','gift-reveal-mode','credits-mode');els.eventCard.classList.remove('real-gift-card','credits-card')}
 function setBg(key){els.stageBg.style.backgroundImage=`url('${ASSETS[key]||ASSETS.opening}')`;els.stage.dataset.bg=key}
 function setChapter(t){els.chapterPill.textContent=t;els.statusText.textContent=t}
 function updateRoutePill(){if(!state.route){els.routePill.hidden=true;return}const names={sakura:'🌸 SAKURA',moon:'🌙 MOONLIGHT',heart:'💗 HEARTBEAT'};els.routePill.textContent=names[state.route];els.routePill.hidden=false}
@@ -220,23 +234,41 @@ function renderChoice(node){
 function choose(c,index){sfx('choose');if(c.route){state.route=c.route;unlockCG(c.route);unlockAchievement('route_chosen');addBond(c.delta||0,'routeChoice');state.flags.routeChoiceIndex=index} else if(c.wish){state.wish=c.wish;unlockAchievement('wish');addBond(c.delta||0,'wishChoice');state.flags.wishChoiceIndex=index}else addBond(c.delta||0,'bondChoice');save();go(c.next)}
 
 function renderEvent(kind){els.eventCard.hidden=false;els.stage.classList.add('event-focus');els.eventContent.innerHTML='';els.eventActions.innerHTML='';
-  if(kind==='gift')renderGift(); if(kind==='giftReveal')renderGiftReveal(); if(kind==='wishResult')renderWishResult(); if(kind==='cake')renderCake(); if(kind==='letter')renderLetter(); if(kind==='ending')renderEnding(); if(kind==='after')renderAfter();
+  if(kind==='gift')renderGift(); if(kind==='giftReveal')renderGiftReveal(); if(kind==='wishResult')renderWishResult(); if(kind==='cake')renderCake(); if(kind==='letter')renderLetter(); if(kind==='ending')renderEnding(); if(kind==='realGift')renderRealGift(); if(kind==='credits')renderCredits(); if(kind==='after')renderAfter();
 }
 function eventHeader(badge,title,text){els.eventBadge.textContent=badge;els.eventTitle.textContent=title;els.eventText.textContent=text||''}
 function actionButton(label,fn,secondary=false){const b=document.createElement('button');b.className='event-btn'+(secondary?' secondary':'');b.textContent=label;b.onclick=fn;els.eventActions.appendChild(b);return b}
 function renderGift(){eventHeader('CHAPTER 02 · MYSTERY GIFT','เลือกกล่องของขวัญหนึ่งใบ','ไม่มีคำตอบผิด แต่ของข้างในแต่ละกล่องมีข้อความคนละแบบ');els.eventContent.innerHTML=`<div class="cg-preview" style="background-image:url('${ASSETS.gift}')"></div><div class="gift-grid"><button class="gift-choice" data-gift="pink">🎁<small>PINK BOX</small></button><button class="gift-choice" data-gift="violet">🎀<small>VIOLET BOX</small></button><button class="gift-choice" data-gift="gold">✨<small>GOLD BOX</small></button></div>`;$$('.gift-choice',els.eventContent).forEach(b=>b.onclick=()=>{state.gift=b.dataset.gift;addBond(1,'giftOpen');unlockAchievement('gift_open');unlockCG('gift');sfx('unlock');go('giftReveal')})}
-function renderGiftReveal(){const msgs={pink:'“ขอให้มีเรื่องน่ารัก ๆ เข้ามาในวันที่ไม่ได้คาดหวัง”',violet:'“ขอให้สิ่งที่นายตั้งใจ ค่อย ๆ กลายเป็นเรื่องจริงทีละอย่าง”',gold:'“ขอให้โชคดีแบบไม่ต้องลุ้น และมีคนดี ๆ อยู่ข้าง ๆ แบบไม่ต้องขอ”'};eventHeader('GIFT UNLOCKED ✨','Birthday Pass · Unlimited',msgs[state.gift]||msgs.pink);els.eventContent.innerHTML=`<div class="ticket"><small>YURI BIRTHDAY PASS · V3.2</small><b>UNLIMITED HAPPY DAYS</b><small>VALID: วันนี้ → วันเกิดปีหน้า<br>INCLUDES: โชคดี × ∞ · รอยยิ้ม × ∞ · คนดี ๆ × ∞</small></div>`;actionButton('เลือกพรประจำปี ✦',()=>go('wish'));}
+function renderGiftReveal(){const msgs={pink:'“ขอให้มีเรื่องน่ารัก ๆ เข้ามาในวันที่ไม่ได้คาดหวัง”',violet:'“ขอให้สิ่งที่นายตั้งใจ ค่อย ๆ กลายเป็นเรื่องจริงทีละอย่าง”',gold:'“ขอให้โชคดีแบบไม่ต้องลุ้น และมีคนดี ๆ อยู่ข้าง ๆ แบบไม่ต้องขอ”'};eventHeader('GIFT UNLOCKED ✨','Birthday Pass · Unlimited',msgs[state.gift]||msgs.pink);els.eventContent.innerHTML=`<div class="ticket"><small>YURI BIRTHDAY PASS · ${APP_VERSION}</small><b>UNLIMITED HAPPY DAYS</b><small>VALID: วันนี้ → วันเกิดปีหน้า<br>INCLUDES: โชคดี × ∞ · รอยยิ้ม × ∞ · คนดี ๆ × ∞</small></div><div class="real-gift-locked"><span>🎁</span><div><b>ยังมีของขวัญจริงอีก 1 ชิ้น</b><small>แต่ฉากนี้ยังล็อกอยู่ — ไปให้ถึง Ending ก่อนนะ P</small></div><em>LOCKED</em></div>`;actionButton('เลือกพรประจำปี ✦',()=>go('wish'));}
 function renderWishResult(){const data={luck:['🍀 Luck × 2','ขอให้มีจังหวะดี ๆ เข้ามาหาแบบไม่ทันตั้งตัว และทุกครั้งที่ต้องเลือกทาง ขอให้หัวใจพาไปเจอทางที่เหมาะกับนายที่สุด'],smile:['✨ Smile × ∞','ขอให้มีเรื่องเล็ก ๆ ให้ยิ้มได้ทุกวัน แม้วันที่เหนื่อย ขอให้มีมุมหนึ่งที่รู้สึกปลอดภัยและสบายใจเสมอ'],love:['💗 Love, the gentle kind','ขอให้รายล้อมด้วยคนที่จริงใจ ความสัมพันธ์ที่ไม่ทำให้ต้องลดความเป็นตัวเอง และความรักในทุกรูปแบบที่ทำให้หัวใจเบาขึ้น']};const [t,txt]=data[state.wish]||data.smile;eventHeader('WISH RECEIVED',t,'อีกสองพรแอบใส่มาให้แล้ว เพราะวันเกิดทั้งทีจะให้เลือกจริง ๆ แค่ข้อเดียวได้ยังไง');els.eventContent.innerHTML=`<div class="wish-result"><b>คำอวยพร</b><p>${txt}</p></div>`;actionButton('ไปหาเค้ก 🎂',()=>go('cake'))}
 function renderCake(){eventHeader('FINAL MISSION','ดับเทียน 4 ดวง 🎂','แตะเทียนทีละดวง หรือกดใช้ไมค์แล้วเป่าใส่มือถือ/คอมก็ได้');unlockCG('cake');const wrap=document.createElement('div');wrap.className='cake-area';wrap.innerHTML=`<div class="cake"><div class="candles">${[0,1,2,3].map(i=>`<button class="candle" data-i="${i}" aria-label="เทียนดวงที่ ${i+1}"><i></i><b></b></button>`).join('')}</div><div class="cake-top"></div><div class="cake-layer1"></div><div class="cake-layer2"></div></div><div class="mic-row"><button class="event-btn secondary" id="micBtn" type="button">🎙️ ใช้ไมค์เป่าเทียน</button></div><div class="mic-status" id="micStatus">Fallback: แตะเทียนได้เสมอ</div>`;els.eventContent.appendChild(wrap);let out=0;$$('.candle',wrap).forEach(c=>c.onclick=()=>extinguish(c));function extinguish(c){if(c.classList.contains('out'))return;c.classList.add('out');out++;sfx('candle');if(out===4){stopMic();addBond(1,'cakeClear');unlockAchievement('candle_master');setTimeout(()=>go('letter'),700)}}$('#micBtn',wrap).onclick=()=>startMicBlow(()=>{const c=$('.candle:not(.out)',wrap);if(c)extinguish(c)},$('#micStatus',wrap))}
 async function startMicBlow(onBlow,status){if(!navigator.mediaDevices?.getUserMedia){status.textContent='เบราว์เซอร์นี้ไม่รองรับไมค์ — แตะเทียนแทนได้';return}stopMic();try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();const source=audioCtx.createMediaStreamSource(stream),an=audioCtx.createAnalyser();an.fftSize=1024;source.connect(an);const data=new Uint8Array(an.fftSize);let last=0;const loop=()=>{an.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x}const rms=Math.sqrt(sum/data.length);status.textContent=`กำลังฟัง... ระดับลม ${Math.round(rms*100)}%`;if(rms>.14&&Date.now()-last>650){last=Date.now();onBlow()}micSession.raf=requestAnimationFrame(loop)};micSession={stream,raf:requestAnimationFrame(loop)};status.textContent='ไมค์พร้อม — ลองเป่าได้เลย 💨'}catch{status.textContent='ไม่ได้รับสิทธิ์ไมค์ — แตะเทียนแทนได้'}}
 function stopMic(){if(!micSession)return;cancelAnimationFrame(micSession.raf);micSession.stream.getTracks().forEach(t=>t.stop());micSession=null}
 function renderLetter(){eventHeader('SECRET LETTER UNLOCKED 💌','จดหมายที่ซ่อนอยู่หลังแสงเทียน','เปิดช้า ๆ เพราะนี่คือข้อความที่ตั้งใจเก็บไว้ท้ายเรื่อง');unlockCG('letter');const flavor=ROUTE_FLAVOR[state.route];
-  els.eventContent.innerHTML=`<div class="letter"><p><b>ถึง ${escapeHTML(CONFIG.birthdayName)},</b></p><p>สุขสันต์วันเกิดนะ 🌸 ขอให้ปีนี้มีเรื่องดี ๆ เข้ามามากกว่าที่คาดหวัง ได้ทำสิ่งที่ชอบ ได้หัวเราะกับเรื่องเล็ก ๆ และได้พักในเวลาที่เหนื่อย</p>${flavor?`<p class="route-line">${escapeHTML(flavor.letter)}</p>`:''}<p>ถ้ามีบางวันไม่เป็นอย่างที่หวัง ก็ขอให้จำไว้ว่าหนึ่งวันที่ไม่ดี ไม่ได้แปลว่าทั้งปีจะไม่ดี ขอให้ตอนใหม่ ๆ ของชีวิตสนุกขึ้นเรื่อย ๆ และถ้าชีวิตเป็นอนิเมะเรื่องหนึ่ง ก็ขอให้ปีนี้เป็นซีซันที่อยากกดดูตอนต่อไปทันที ✨</p><div class="signature">— ${escapeHTML(CONFIG.senderName)} 💗</div></div>`;actionButton('เปิด True Ending ✦',()=>go('ending'))}
+  els.eventContent.innerHTML=`<div class="letter"><p><b>ถึง ${escapeHTML(CONFIG.birthdayName)},</b></p><p>สุขสันต์วันเกิดนะ 🌸 ขอให้ปีนี้มีทั้งวันธรรมดาแสนอบอุ่น ฉากฮาแบบไม่ทันตั้งตัว และตอนพิเศษเล็ก ๆ ที่ทำให้นายรู้สึกว่า “ดีจังที่ได้โตมาถึงวันนี้”</p>${flavor?`<p class="route-line">${escapeHTML(flavor.letter)}</p>`:''}<p>ถ้ามีบางตอนที่หม่นไปบ้าง ก็ขอให้จำไว้ว่านั่นยังไม่ใช่ตอนจบ—แค่อาร์กพักใจเท่านั้นเอง ขอให้ตอนต่อไปของชีวิตเต็มไปด้วยคนดี ๆ แสงแดดอ่อน ๆ และเหตุผลใหม่ ๆ ที่ทำให้อยากกดดูวันพรุ่งนี้ต่อเสมอ ✨</p><div class="signature">— ${escapeHTML(CONFIG.senderName)} 💗</div></div>`;actionButton('เปิด True Ending ✦',()=>{state.flags.realGiftGate=true;save();go('ending')})}
 function renderEnding(){const secret=state.secretHeartFound&&state.bond>=8;const flavor=ROUTE_FLAVOR[state.route];
-  eventHeader(secret?'🔐 SECRET ENDING':(flavor?flavor.endTitle:'TRUE ENDING'),secret?`Secret Ending · ${CONFIG.birthdayName}`:`Happy Birthday, ${CONFIG.birthdayName} 💗`,secret?'หัวใจลับ + Bond สูงพอ ทำให้ฉากจบพิเศษถูกปลดล็อกแล้ว':'Route นี้จบแล้ว แต่ Collection ยังมีสิ่งให้กลับไปเก็บอีก');unlockCG('ending');if(secret)unlockCG('secret');completeRoute(secret);const routeName=flavor?flavor.tag:'Birthday';const special=secret?'“จริง ๆ แล้วของขวัญที่ดีที่สุดไม่ใช่ Route ไหนเลย แต่คือการที่นายได้เลือกสิ่งที่ทำให้ตัวเองมีความสุข โดยไม่ต้องขออนุญาตใคร”':'';els.eventContent.innerHTML=`<div class="cg-preview" style="background-image:url('${secret?'assets/final.webp':ASSETS.ending}');background-position:center 38%"></div><div class="ending-score"><span class="score-pill">ROUTE · ${routeName}</span><span class="score-pill">BOND · ${state.bond}/10</span><span class="score-pill">CG · ${state.meta.unlockedCG.length}/${CGS.length}</span></div>${flavor?`<div class="wish-result route-ending"><b>${escapeHTML(flavor.tag)} · บรรทัดสุดท้ายของเส้นนี้</b><p>${escapeHTML(flavor.ending)}</p></div>`:''}${special?`<div class="wish-result"><b>Secret Message</b><p>${special}</p></div>`:''}`;actionButton('ดู After Story ♡',()=>go('after'));actionButton('Share Ending Card ↗',shareEndingCard,true);burstHearts(secret?45:28)}
+  const naturalUnlock=state.flags.realGiftGate===true;
+  if(naturalUnlock){state.flags.realGiftUnlocked=true;state.flags.realGiftGate=false;state.flags.realGiftRevision=REAL_GIFT_REVISION;save()}
+  startEndingTheme();
+  eventHeader(secret?'🔐 SECRET ENDING':(flavor?flavor.endTitle:'TRUE ENDING'),secret?`Secret Ending · ${CONFIG.birthdayName}`:`Happy Birthday, ${CONFIG.birthdayName} 💗`,secret?'หัวใจลับ + Bond สูงพอ ทำให้ฉากจบพิเศษถูกปลดล็อกแล้ว':'Route นี้จบแล้ว... แต่ยังมีของขวัญชิ้นสุดท้ายรออยู่');unlockCG('ending');if(secret)unlockCG('secret');completeRoute(secret);const routeName=flavor?flavor.tag:'Birthday';const special=secret?'“จริง ๆ แล้วของขวัญที่ดีที่สุดไม่ใช่ Route ไหนเลย แต่คือการที่นายได้เลือกสิ่งที่ทำให้ตัวเองมีความสุข โดยไม่ต้องขออนุญาตใคร”':'';els.eventContent.innerHTML=`<div class="cg-preview" style="background-image:url('${secret?'assets/final.webp':ASSETS.ending}');background-position:center 38%"></div><div class="ending-score"><span class="score-pill">ROUTE · ${routeName}</span><span class="score-pill">BOND · ${state.bond}/10</span><span class="score-pill">CG · ${state.meta.unlockedCG.length}/${CGS.length}</span></div>${flavor?`<div class="wish-result route-ending"><b>${escapeHTML(flavor.tag)} · บรรทัดสุดท้ายของเส้นนี้</b><p>${escapeHTML(flavor.ending)}</p></div>`:''}${special?`<div class="wish-result"><b>Secret Message</b><p>${special}</p></div>`:''}${state.flags.realGiftUnlocked?`<div class="ending-next-gift"><span>🎁</span><div><b>ของขวัญจริงปลดล็อกแล้ว</b><small>ฉากต่อไปต้องแตะกล่องเพื่อแกะริบบิ้นเอง</small></div></div>`:`<div class="ending-next-gift locked"><span>🔒</span><div><b>ของขวัญยังล็อกอยู่</b><small>ต้องเล่นผ่าน Secret Letter → Ending ตามเนื้อเรื่องก่อน จึงจะเปิดได้</small></div></div>`}`;if(state.flags.realGiftUnlocked)actionButton('เปิดของขวัญจริง 🎁',()=>go('realGift'));else actionButton('กลับไป Secret Letter 💌',()=>go('letter'));actionButton('Share Ending Card ↗',shareEndingCard,true);burstHearts(secret?45:28)}
+function renderRealGift(){
+  if(!state.flags.realGiftUnlocked){eventHeader('🔒 GIFT LOCKED','ยังเปิดของขวัญไม่ได้','เล่นเนื้อเรื่องตามลำดับจนถึง Ending ก่อน แล้วกลับมาเปิดอีกครั้งนะ');els.eventContent.innerHTML='<div class="real-gift-locked-block"><span>🎁</span><b>ของขวัญยังล็อกอยู่</b><p>ต้องผ่าน Secret Letter → True Ending ในรอบการเล่นจริงก่อน</p></div>';actionButton('กลับหน้าแรก',()=>{state.current='title';save();renderTitle()});return}
+  startEndingTheme();
+  els.stage.classList.add('gift-reveal-mode');els.eventCard.classList.add('real-gift-card');
+  eventHeader('🎁 SPECIAL DELIVERY','กล่องสุดท้ายสำหรับ P','แตะกล่องของขวัญเพื่อแกะริบบิ้น แล้วแตะอีกครั้งเพื่อเปิดฝา');
+  els.eventContent.innerHTML=`<div class="gift-reveal-scene" id="giftRevealScene"><div class="gift-light-rays" aria-hidden="true"></div><button class="gift-reveal-box" id="giftRevealBox" type="button" aria-label="แกะกล่องของขวัญ"><span class="gift-reveal-shadow"></span><span class="gift-reveal-body"><i></i></span><span class="gift-reveal-lid"><i></i><b class="gift-bow">🎀</b></span><span class="gift-reveal-glow"></span></button><div class="gift-reveal-instruction" id="giftRevealInstruction">แตะกล่องเพื่อแกะริบบิ้น 🎀</div><div class="final-gift-message" id="finalGiftMessage" hidden><small>FINAL MESSAGE · FROM ${escapeHTML(CONFIG.senderName)}</small><h3>สุขสันต์วันเกิดนะ ${escapeHTML(CONFIG.birthdayName)} 🎂</h3><p>${escapeHTML(CONFIG.giftMessage)}</p><figure class="real-order-proof"><div class="real-order-head"><span>🎁</span><div><b>ของขวัญกำลังเดินทางมาแล้ว</b><small>นี่คือคำสั่งซื้อของขวัญจริงที่เตรียมไว้ให้ ${escapeHTML(CONFIG.birthdayName)}</small></div></div><img src="${ASSETS.realOrder}" alt="รายละเอียดคำสั่งซื้อของขวัญสำหรับ ${escapeHTML(CONFIG.birthdayName)}" loading="eager"><figcaption>ของจริงกำลังจัดส่งอยู่ — เก็บฉากนี้ไว้เป็นหลักฐานเซอร์ไพรส์ได้เลย ✨</figcaption></figure><div class="gift-real-hint">🎁 ของขวัญจริงไม่ได้อยู่แค่ในหน้าจอ — มันกำลังเดินทางไปหา ${escapeHTML(CONFIG.birthdayName)} แล้ว</div><div class="final-message-sign">— ${escapeHTML(CONFIG.senderName)} ♡</div></div></div>`;
+  const scene=$('#giftRevealScene',els.eventContent),box=$('#giftRevealBox',els.eventContent),instruction=$('#giftRevealInstruction',els.eventContent),message=$('#finalGiftMessage',els.eventContent);let step=0;
+  box.onclick=()=>{if(step===0){step=1;scene.classList.add('untied');instruction.textContent='ริบบิ้นคลายแล้ว... แตะอีกครั้งเพื่อเปิดกล่อง ✨';sfx('choose');return}if(step===1){step=2;scene.classList.add('opened');instruction.textContent='ของขวัญเปิดแล้ว ✨';state.flags.realGiftOpened=true;save();unlockAchievement('real_gift');sfx('unlock');burstHearts(64);setTimeout(()=>{message.hidden=false;requestAnimationFrame(()=>message.classList.add('show'));eventHeader('✨ GIFT OPENED',`Happy Birthday, ${CONFIG.birthdayName}`,'ข้อความสุดท้ายจากคนที่ตั้งใจเตรียมเว็บและของขวัญนี้ให้');actionButton('ดู Anime End Credits ✦',()=>go('credits'));actionButton('เปิดกล่องอีกครั้ง ↻',()=>renderRealGift(),true)},720)}};
+}
+function renderCredits(){
+  startEndingTheme();els.stage.classList.add('credits-mode');els.eventCard.classList.add('credits-card');
+  eventHeader('END CREDITS','YURI BIRTHDAY · SPECIAL EPISODE','เพลง Ending กำลังเล่น... ปล่อยเครดิตไหลไปช้า ๆ ได้เลย');
+  els.eventContent.innerHTML=`<div class="anime-credits-screen"><div class="credits-sparkles" aria-hidden="true">✦　·　🌸　·　✦　·　♡</div><div class="credits-window"><div class="credits-roll"><p class="credits-small">A SPECIAL BIRTHDAY EPISODE</p><h3>HAPPY BIRTHDAY<br><b>${escapeHTML(CONFIG.birthdayName)}</b></h3><p class="credits-label">STARRING</p><p>${escapeHTML(CONFIG.birthdayName)}</p><p class="credits-label">WITH</p><p>YUNA · AKI</p><p class="credits-label">ROUTE CLEARED</p><p>${escapeHTML(ROUTE_FLAVOR[state.route]?.tag||'Birthday Route')}</p><p class="credits-label">STORY & GIFT</p><p>${escapeHTML(CONFIG.senderName)}</p><p class="credits-label">SPECIAL THANKS</p><p>${escapeHTML(CONFIG.birthdayName)} · for making it to the last scene ♡</p><p class="credits-big">ขอให้ปีนี้เป็นปีที่ดีจริง ๆ</p><p class="credits-small">THE END...?</p><h4>SEE YOU NEXT BIRTHDAY 🌸</h4></div></div></div>`;
+  setTimeout(()=>burstHearts(30),4800);actionButton('ดู After Story ♡',()=>go('after'));actionButton('กลับหน้าแรก',()=>{state.current='title';save();renderTitle()},true)
+}
 function completeRoute(secret){if(state.route&&!state.meta.clearedRoutes.includes(state.route))state.meta.clearedRoutes.push(state.route);state.meta.endingSeen=true;unlockAchievement('ending');if(state.meta.clearedRoutes.length===3)unlockAchievement('all_routes');if(secret)unlockAchievement('secret_end');save()}
 function renderAfter(){const flavor=ROUTE_FLAVOR[state.route];const left=['sakura','moon','heart'].filter(r=>!state.meta.clearedRoutes.includes(r));
-  eventHeader('AFTER STORY','“เดี๋ยวนะ... เรื่องจบแล้วเหรอ?”',flavor?flavor.after:'ยูนะ: ยังหรอก วันเกิดมีปีละครั้งก็จริง แต่คำอวยพรใช้ได้ทั้งปีนะ 🌸');
+  eventHeader('AFTER STORY','“เดี๋ยวนะ... เรื่องจบแล้วเหรอ?”',flavor?flavor.after:'ยูนะ: ยังหรอก วันเกิดมีปีละครั้งก็จริง แต่คำอวยพรกับของขวัญชิ้นนั้นใช้เก็บความทรงจำได้อีกนานนะ 🌸');
   els.eventContent.innerHTML=`${left.length?`<div class="wish-result route-ending"><b>ยังเหลืออีก ${left.length} Route</b><p>${left.map(r=>ROUTE_FLAVOR[r].tag).join(' · ')} — แต่ละเส้นมีจดหมายและบรรทัดสุดท้ายคนละแบบ</p></div>`:'<div class="wish-result route-ending"><b>เก็บครบทั้ง 3 Route แล้ว 👑</b><p>ทุกเส้นทางในเรื่องนี้ลงเอยที่ประโยคเดียวกัน — ขอให้ปีนี้เป็นปีที่ดีของนายจริง ๆ</p></div>'}<div class="wish-result"><p><b>อากิ:</b> ถ้าอยากกลับมาเก็บ Route อื่นก็เปิด Scene Select ได้เลย แต่ไม่ว่าจะเล่นกี่รอบ คำอวยพรหลักก็ยังเหมือนเดิม—ขอให้ปีนี้เป็นปีที่ดีของนายจริง ๆ</p></div>`;actionButton('⌘ Scene Select',()=>openSceneSelect());actionButton('↻ เล่น Route ใหม่',()=>startNewRoute(),true);actionButton('▦ เปิด CG Gallery',()=>openGallery(),true)}
 
 function unlockCG(id){if(!state.meta.unlockedCG.includes(id)){state.meta.unlockedCG.push(id);save();toast(`CG UNLOCKED · ${id.toUpperCase()}`)}}
@@ -245,7 +277,7 @@ function renderAchievements(){const ids=Object.keys(ACHIEVEMENTS);els.achievemen
 function openGallery(){renderGallery();els.galleryModal.showModal()}
 function renderGallery(){els.cgGrid.innerHTML='';CGS.forEach(c=>{const ok=state.meta.unlockedCG.includes(c.id);const b=document.createElement('button');b.className='cg-card'+(ok?'':' locked');b.innerHTML=`<img src="${c.src}" alt="${c.title}" loading="lazy" decoding="async"><span>${c.title}</span>`;if(ok)b.onclick=()=>showCG(c);els.cgGrid.appendChild(b)})}
 function showCG(c){const d=document.createElement('dialog');d.className='modal';d.innerHTML=`<div class="modal-card wide" style="padding:12px"><div class="modal-head" style="padding:8px 8px 12px"><div><small>CG VIEW</small><h2 style="font-size:1.25rem">${c.title}</h2></div><button class="close-btn">×</button></div><img src="${c.src}" alt="${c.title}" style="display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:18px;background:#140d20"></div>`;document.body.appendChild(d);$('.close-btn',d).onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.showModal()}
-function updateSceneSelect(){const scenes=[['pro1','Prologue'],['routeSelect','Route Select'],['gift','Mystery Gift'],['wish','Wish Select'],['cake','Birthday Mission'],['letter','Secret Letter'],['ending','Ending']];els.sceneGrid.innerHTML='';scenes.forEach(([id,label])=>{const b=document.createElement('button');b.className='scene-btn';const ok=state.visited.includes(id)||state.meta.endingSeen;b.textContent=(ok?'▶ ':'🔒 ')+label;b.disabled=!ok;b.onclick=()=>{els.sceneModal.close();go(id)};els.sceneGrid.appendChild(b)})}
+function updateSceneSelect(){const scenes=[['pro1','Prologue'],['routeSelect','Route Select'],['gift','Mystery Gift'],['wish','Wish Select'],['cake','Birthday Mission'],['letter','Secret Letter'],['ending','Ending'],['realGift','🎁 Real Gift'],['credits','🎬 End Credits']];els.sceneGrid.innerHTML='';scenes.forEach(([id,label])=>{const b=document.createElement('button');b.className='scene-btn';let ok;if(id==='realGift')ok=!!state.flags.realGiftUnlocked;else if(id==='credits')ok=!!state.flags.realGiftOpened;else ok=state.visited.includes(id)||state.meta.endingSeen;b.textContent=(ok?'▶ ':'🔒 ')+label;b.disabled=!ok;b.onclick=()=>{els.sceneModal.close();go(id)};els.sceneGrid.appendChild(b)})}
 function openSceneSelect(){updateSceneSelect();els.sceneModal.showModal()}
 function startNewRoute(){const meta=state.meta;state=freshState(meta);state.current='routeSelect';state.visited=['title','pro1','pro2','pro3','pro4','routeSelect'];save();closeAllModals();renderCurrent()}
 
@@ -256,8 +288,14 @@ function toast(t){els.toast.textContent=t;els.toast.classList.add('show');clearT
 function escapeHTML(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function makeCountdown(){if(!CONFIG.birthdayDate)return'';const target=new Date(CONFIG.birthdayDate+'T00:00:00');if(Number.isNaN(target.getTime()))return'';const diff=target-new Date();if(Math.abs(diff)<86400000)return`🎉 IT'S YOUR DAY, ${CONFIG.birthdayName}!`;if(diff>0)return`เหลือ ${Math.ceil(diff/86400000)} วันถึงวันเกิด`;return`Birthday Story สำหรับ ${CONFIG.birthdayName}`}
 
-function tryPlayBGM(){els.bgm.volume=PREFS.volume;if(!els.bgm.paused)return;els.bgm.play().then(()=>{els.musicBtn.textContent='♪'}).catch(()=>{})}
-async function toggleMusic(){try{els.bgm.volume=PREFS.volume;if(els.bgm.paused){await els.bgm.play();els.musicBtn.textContent='♪';toast('เปิด BGM แล้ว ♫')}else{els.bgm.pause();els.musicBtn.textContent='♫';toast('ปิด BGM แล้ว')}}catch{toast('แตะอีกครั้งเพื่อเปิดเพลง')}}
+function setMusicIcon(on){els.musicBtn.textContent=on?'♪':'♫'}
+function fadeOutBGM(ms=900){clearInterval(fadeOutBGM.t);if(els.bgm.paused)return;const start=els.bgm.volume,steps=18;let i=0;fadeOutBGM.t=setInterval(()=>{i++;els.bgm.volume=Math.max(0,start*(1-i/steps));if(i>=steps){clearInterval(fadeOutBGM.t);els.bgm.pause();els.bgm.volume=PREFS.volume}},Math.max(25,ms/steps))}
+function endingThemeNote(freq,start,duration,gain=.22,type='sine'){if(!endingTheme.active||!endingTheme.master)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(gain,start+.08);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(endingTheme.master);endingTheme.nodes.push(o);o.onended=()=>{endingTheme.nodes=endingTheme.nodes.filter(n=>n!==o)};o.start(start);o.stop(start+duration+.05)}
+function scheduleEndingThemeCycle(){if(!endingTheme.active)return;const t=audioCtx.currentTime+.06;const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];chords.forEach((ch,i)=>ch.forEach((f,j)=>endingThemeNote(f,t+i*2.7,2.9,.11-j*.012,j===0?'triangle':'sine')));const melody=[659.25,587.33,523.25,493.88,440,493.88,523.25,587.33,659.25,783.99,659.25,587.33,523.25,493.88,440];melody.forEach((f,i)=>endingThemeNote(f,t+.35+i*.68,.56,.065,'sine'));endingTheme.timer=setTimeout(scheduleEndingThemeCycle,10800)}
+function startEndingTheme(){if(musicMuted||endingTheme.active)return;audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});endingTheme.active=true;endingTheme.master=audioCtx.createGain();endingTheme.master.gain.setValueAtTime(.0001,audioCtx.currentTime);endingTheme.master.gain.exponentialRampToValueAtTime(Math.max(.015,PREFS.volume*.13),audioCtx.currentTime+1.1);endingTheme.master.connect(audioCtx.destination);fadeOutBGM(900);scheduleEndingThemeCycle();setMusicIcon(true)}
+function stopEndingTheme(resumeBGM=false){if(!endingTheme.active){if(resumeBGM&&!musicMuted)tryPlayBGM();return}endingTheme.active=false;clearTimeout(endingTheme.timer);endingTheme.timer=null;endingTheme.nodes.forEach(n=>{try{n.stop()}catch{}});endingTheme.nodes=[];if(endingTheme.master){try{endingTheme.master.disconnect()}catch{}endingTheme.master=null}if(resumeBGM&&!musicMuted){els.bgm.volume=PREFS.volume;els.bgm.play().then(()=>setMusicIcon(true)).catch(()=>{})}}
+function tryPlayBGM(){if(musicMuted)return;if(endingTheme.active)stopEndingTheme(false);els.bgm.volume=PREFS.volume;if(!els.bgm.paused){setMusicIcon(true);return}els.bgm.play().then(()=>setMusicIcon(true)).catch(()=>{})}
+async function toggleMusic(){try{const endingScene=['ending','realGift','credits'].includes(state.current);if(endingTheme.active||(!els.bgm.paused&&!endingScene)){musicMuted=true;if(endingTheme.active)stopEndingTheme(false);els.bgm.pause();setMusicIcon(false);toast('ปิดเพลงแล้ว');return}musicMuted=false;if(endingScene){startEndingTheme();toast('เปิด Ending Theme แล้ว ♪')}else{els.bgm.volume=PREFS.volume;await els.bgm.play();setMusicIcon(true);toast('เปิด BGM แล้ว ♫')}}catch{toast('แตะอีกครั้งเพื่อเปิดเพลง')}}
 async function shareEndingCard(){try{const blob=await makeShareCard();const file=new File([blob],'birthday-ending.png',{type:'image/png'});const text=`Happy Birthday ${CONFIG.birthdayName} 🌸 · Yuri Birthday Visual Novel`;if(navigator.canShare?.({files:[file]})){await navigator.share({title:'Happy Birthday',text,files:[file]})}else if(navigator.share){await navigator.share({title:'Happy Birthday',text,url:location.href})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='birthday-ending.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('บันทึก Ending Card แล้ว')}}catch(e){if(e?.name!=='AbortError')toast('แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง')}}
 function makeShareCard(){return new Promise((resolve,reject)=>{
   const secret=state.secretHeartFound&&state.bond>=8;
@@ -272,7 +310,7 @@ function makeShareCard(){return new Promise((resolve,reject)=>{
     fitText(x,CONFIG.birthdayName,540,795,900,62,'800');
     x.font='500 30px "Noto Sans Thai",sans-serif';
     x.fillText(`${({sakura:'SAKURA',moon:'MOONLIGHT',heart:'HEARTBEAT'}[state.route]||'BIRTHDAY')} ROUTE · BOND ${state.bond}/10${secret?' · SECRET':''}`,540,855);
-    x.font='500 28px "Noto Sans Thai",sans-serif';x.fillText('Yuri Birthday Visual Novel · V3.2',540,930);
+    x.font='500 28px "Noto Sans Thai",sans-serif';x.fillText('Yuri Birthday Visual Novel · V3.7',540,930);
     c.toBlob(b=>b?resolve(b):reject(new Error('blob')),'image/png',.92);
   };
   im.onerror=reject;im.src=secret?'assets/final.webp':ASSETS.ending;
@@ -292,6 +330,8 @@ function roundRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect
 function closeAllModals(){$$('dialog[open]').forEach(d=>d.close())}
 function setupEvents(){
   $('#newGameBtn').onclick=preserveMetaNewGame;$('#continueBtn').onclick=()=>{tryPlayBGM();renderCurrent()};$('#homeBtn').onclick=()=>renderTitle();els.nextBtn.onclick=advance;
+  const teaserAction=()=>{if(state.flags.realGiftUnlocked){toast(state.flags.realGiftOpened?'เปิดฉากของขวัญอีกครั้ง 🎁':'ของขวัญปลดล็อกแล้ว 🎁');go('realGift')}else{toast('ยังเปิดไม่ได้นะ ต้องเล่นถึง Ending ก่อน 💗')}};
+  if(els.realGiftTeaser)els.realGiftTeaser.onclick=teaserAction;
   els.musicBtn.onclick=toggleMusic;$('#galleryBtn').onclick=openGallery;$('#achievementBtn').onclick=()=>{renderAchievements();els.achievementModal.showModal()};$('#menuBtn').onclick=()=>els.menuModal.showModal();$('#fullscreenBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();
   $$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).close());$('#resumeBtn').onclick=()=>els.menuModal.close();$('#sceneSelectBtn').onclick=()=>{els.menuModal.close();openSceneSelect()};$('#shareBtn').onclick=shareEndingCard;
   $('#logBtn').onclick=()=>{els.menuModal.close();renderLog();els.logModal.showModal()};
@@ -299,7 +339,7 @@ function setupEvents(){
   const syncPrefUI=()=>{autoBtn.textContent=`⏯ Auto Play · ${PREFS.auto?'ON':'OFF'}`;speedBtn.textContent=`⚡ ความเร็วข้อความ · ${SPEEDS[PREFS.speed].label}`};
   autoBtn.onclick=()=>{PREFS.auto=!PREFS.auto;savePrefs();syncPrefUI();toast(PREFS.auto?'Auto Play เปิดแล้ว ⏯':'Auto Play ปิดแล้ว');if(PREFS.auto&&currentNode?.type==='dialogue'&&!typing)queueAuto(fullText);else clearTimeout(autoTimer)};
   speedBtn.onclick=()=>{PREFS.speed=(PREFS.speed+1)%SPEEDS.length;savePrefs();syncPrefUI();toast(`ความเร็วข้อความ: ${SPEEDS[PREFS.speed].label}`);if(currentNode?.type==='dialogue')typeText(fullText)};
-  vol.value=Math.round(PREFS.volume*100);vol.oninput=()=>{PREFS.volume=vol.value/100;els.bgm.volume=PREFS.volume;savePrefs()};
+  vol.value=Math.round(PREFS.volume*100);vol.oninput=()=>{PREFS.volume=vol.value/100;els.bgm.volume=PREFS.volume;if(endingTheme.master)endingTheme.master.gain.setTargetAtTime(Math.max(.015,PREFS.volume*.13),audioCtx.currentTime,.08);savePrefs()};
   els.bgm.volume=PREFS.volume;syncPrefUI();$('#resetBtn').onclick=()=>{if(confirm('ล้าง Save, Achievement และ Gallery ทั้งหมดใช่ไหม?'))hardReset()};
   els.secretHeart.onclick=()=>{state.secretHeartFound=true;els.secretHeart.hidden=true;addBond(1,'secretHeart');unlockAchievement('secret_heart');burstHearts(30);save()};
   els.dialogueBox.addEventListener('click',e=>{if(e.target.closest('#nextBtn'))return;advance()});

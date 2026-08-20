@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#160d25">
-  <meta name="description" content="Anime Yuri Birthday Visual Novel — a special birthday story for Birthday P">
+  <meta name="description" content="Anime Yuri Birthday Visual Novel — a special birthday story for P">
   <meta name="robots" content="noindex,nofollow">
 
   <!-- ========================================================================
@@ -24,7 +24,7 @@
   <meta name="twitter:title" content="Happy Birthday — Yuri Visual Novel">
   <meta name="twitter:description" content="A special anime birthday story with routes, achievements and a secret ending.">
   <meta name="twitter:image" content="https://USERNAME.github.io/REPO/assets/og-cover.jpg">
-  <title>Happy Birthday — Yuri Visual Novel V3.2</title>
+  <title>Happy Birthday — Yuri Visual Novel V3.7</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -46,7 +46,7 @@
   <div id="app" class="app" hidden>
     <header class="topbar">
       <button class="brand" id="homeBtn" type="button" aria-label="กลับหน้าแรก">
-        <span>🌸</span><b>YURI BIRTHDAY</b><small>V3.2</small>
+        <span>🌸</span><b>YURI BIRTHDAY</b><small>V3.7</small>
       </button>
 
       <div class="bond" aria-label="Relationship meter">
@@ -82,9 +82,14 @@
         </figure>
 
         <section class="title-screen" id="titleScreen" hidden>
-          <div class="title-kicker">SPECIAL DELIVERY · FOR BIRTHDAY P</div>
+          <div class="title-kicker">SPECIAL DELIVERY · FOR P</div>
           <h1>ของขวัญวันเกิด<br><span>ฉบับ Anime Visual Novel</span></h1>
           <p>มี Route ให้เลือก, Bond ให้สะสม, Achievement ให้ปลดล็อก และ Ending ที่ไม่ได้มีแค่แบบเดียว 🌸</p>
+          <button class="real-gift-teaser" id="realGiftTeaser" type="button" aria-label="มีของขวัญจริงรออยู่">
+            <span class="real-gift-teaser-icon">🎁</span>
+            <span class="real-gift-teaser-copy"><b>มีของขวัญจริงรอ P อยู่ด้วย</b><small>เล่นจนถึงตอนจบ แล้วค่อยเปิดพร้อมกันนะ ✨</small></span>
+            <em>LOCKED</em>
+          </button>
           <div class="title-actions">
             <button class="primary-btn" id="newGameBtn" type="button">🎁 เริ่มเรื่องใหม่</button>
             <button class="ghost-btn" id="continueBtn" type="button" hidden>▶ เล่นต่อจากที่บันทึก</button>
@@ -167,7 +172,7 @@
       </div>
       <div class="personalize-box">
         <b>Personalize Link</b>
-        <p>ส่งชื่อผ่าน URL ได้ เช่น <code>?name=ชื่อเพื่อน&amp;from=ชื่อคุณ</code></p>
+        <p>ส่งชื่อและข้อความพิเศษผ่าน URL ได้ เช่น <code>?name=P&amp;from=ชื่อคุณ&amp;message=ข้อความถึง P</code></p>
       </div>
     </div>
   </dialog>

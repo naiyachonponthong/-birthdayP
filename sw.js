@@ -1,4 +1,4 @@
-const VERSION='v3.2.0';
+const VERSION='v3.7.0';
 const SHELL='yuri-shell-'+VERSION;
 const MEDIA='yuri-media-'+VERSION;
 
